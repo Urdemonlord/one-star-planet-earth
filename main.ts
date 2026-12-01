@@ -36,6 +36,13 @@ if (length < 1 || length > 159 || ENTRY.trim().length === 0) {
 if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
   throw new Error("entry must be a single line");
 }
+// Tightness guard (judge criterion 4: nothing in it wasted): a double
+// space or leading/trailing whitespace would burn gate characters on
+// nothing and could only weaken the line. Fail loudly instead of
+// shipping a sloppy entry.
+if (ENTRY !== ENTRY.trim() || ENTRY.includes("  ")) {
+  throw new Error("entry has wasted whitespace");
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
